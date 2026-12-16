@@ -11,6 +11,8 @@ empréstimos de urgência e repartição de lucros no fechamento.
 
 - Logo recortada fielmente da imagem de identidade (`public/logo-savealong.png`,
   `public/logo-savealong-horizontal.png`, `public/banner-savealong.png`) — não redesenhar.
+  O ícone `logo-savealong.png` tem transparência limpa nos cantos arredondados
+  (sem moldura/fundo branco), para uso no claro e no escuro.
 - Azul Confiança `#0B2D5B` · Dourado Crescimento `#F4B400` · Branco Clareza `#FFFFFF`
 - Pilares: Amigos juntos · Mais rendimento · Com segurança · Realizando planos,
   com os ícones da identidade (pessoas, gráfico com seta, escudo com check e
