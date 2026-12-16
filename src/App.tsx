@@ -126,6 +126,7 @@ export default function App() {
             <button className="outline big" onClick={() => loginDemo('member')}>Entrar como amigo (demo)</button>
           </div>
           <p className="muted small">Contas demo: admin@savealong.demo / admin123 · amigo@savealong.demo / amigo123</p>
+          <p className="by-arthificial">SaveAlong · Um projeto by Arthificial</p>
         </div>
       </div>
     );
@@ -141,7 +142,7 @@ export default function App() {
     <div className="app">
       <header>
         <img src="/logo-savealong.png" alt="" className="logo" />
-        <div className="brand"><strong>Save<span>Along</span></strong><small>Juntos no aporte, fortes no rendimento.</small></div>
+        <div className="brand"><strong>Save<span>Along</span></strong><small>Juntos no aporte, fortes no rendimento.</small><small className="by-arthificial">SaveAlong · Um projeto by Arthificial</small></div>
         <span className="demo-badge">Demo</span>
         <button className="theme-btn" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? '🌙' : '☀️'}</button>
         <button className="outline" onClick={() => setSession(null)}>Sair</button>
@@ -164,6 +165,7 @@ export default function App() {
               <div className="card"><p className="muted">Depósito mensal</p><h3>{money(state.monthly)}</h3><p className="muted small">Vencimento dia {state.dueDay} · recorrência via gateway</p></div>
               <div className="card"><p className="muted">Meu limite de empréstimo</p><h3>{money(myLoanLimit)}</h3><p className="muted small">Até o seu saldo contribuído + 10% de juros</p></div>
             </section>
+            <Rules monthly={state.monthly} dueDay={state.dueDay} memberCount={state.members.length} cycleMonth={state.cycleMonth} />
             <Pillars />
           </>
         )}
@@ -293,6 +295,29 @@ export default function App() {
   );
 }
 
+function Rules({ monthly, dueDay, memberCount, cycleMonth }: { monthly: number; dueDay: number; memberCount: number; cycleMonth: number }) {
+  const items = [
+    ['Grupo e ciclo', memberCount + ' amigos por 12 meses (estamos no mês ' + cycleMonth + '/12).'],
+    ['Depósito mensal', money(monthly) + ' por amigo, valor definido pelo admin/líder, com vencimento no dia ' + dueDay + '.'],
+    ['Atraso', 'Multa de 2% + 0,1% ao dia sobre o valor em aberto.'],
+    ['Rifas trimestrais', 'A cada 3 meses, mínimo de 10 números por integrante; quem não vender deposita a diferença (ou pega emprestado da caixinha).'],
+    ['Empréstimo de urgência', 'Até o saldo contribuído de quem pede (não sobre o total da caixinha), com 10% de juros, pagamento até o fim do ciclo.'],
+    ['Recebimento', 'Depósitos e cobranças na conta/gateway do MEI do líder do projeto.'],
+    ['Fechamento', 'Ao final dos 12 meses, repartição dos lucros (rifas + juros) proporcional ao que cada um contribuiu.'],
+    ['Privacidade', 'Cada integrante vê só os próprios dados e o saldo total da caixinha; o líder/admin vê todos.'],
+  ];
+  return (
+    <section className="card rules">
+      <h2>Regras da caixinha</h2>
+      <ul>
+        {items.map(([title, text]) => (
+          <li key={title}><strong>{title}:</strong> {text}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const PILLARS = [
   { icon: '/icon-amigos-juntos.png', label: 'Amigos juntos' },
   { icon: '/icon-mais-rendimento.png', label: 'Mais rendimento' },
@@ -317,7 +342,7 @@ function Pillars() {
   return (
     <footer className="pillars">
       <img src="/logo-savealong.png" alt="" className="logo" />
-      <div><strong>Save<span>Along</span></strong><p className="muted small">Juntos no aporte, fortes no rendimento.</p></div>
+      <div><strong>Save<span>Along</span></strong><p className="muted small">Juntos no aporte, fortes no rendimento.</p><p className="by-arthificial">SaveAlong · Um projeto by Arthificial</p></div>
       <PillarGrid />
     </footer>
   );

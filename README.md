@@ -2,6 +2,8 @@
 
 **Juntos no aporte, fortes no rendimento.**
 
+SaveAlong · Um projeto by Arthificial
+
 Caixinha de 10 amigos com depósitos recorrentes por 12 meses, rifas trimestrais,
 empréstimos de urgência e repartição de lucros no fechamento.
 
@@ -17,8 +19,22 @@ empréstimos de urgência e repartição de lucros no fechamento.
   `public/icon-com-seguranca.png`, `public/icon-realizando-planos.png`);
   uma única vez no login, sem rodapé repetido; rodapé completo somente na
   página Início após logar
+- **Manual de identidade visual (PDF A4, 8 páginas):**
+  `docs/manual-identidade-savealong.pdf` — capa, conceito/posicionamento, logo
+  e área de proteção, usos corretos/incorretos, paleta com hex e distribuição,
+  tipografia, ícones dos pilares, assinatura, aplicações (login, dashboard,
+  claro/escuro, celular) e tom de voz. Recortes fiéis da identidade aprovada,
+  sem redesenhar a logo.
+- **Assinatura:** “SaveAlong · Um projeto by Arthificial”, discreta e
+  subordinada à marca principal, no login, no cabeçalho do app e no rodapé da
+  página Início.
 
 ## Regras da caixinha
+
+As regras abaixo aparecem resumidas na seção **“Regras da caixinha”** da tela de
+Início, tanto para o integrante quanto para o admin/líder, com os valores
+dinâmicos das configurações (valor mensal, dia de vencimento, número de amigos
+e mês do ciclo).
 
 - **10 integrantes**, ciclo de **12 meses**, depósito mensal com valor definido pelo admin/líder.
 - **Rifas a cada 3 meses** de produto discutido entre os integrantes, mínimo de

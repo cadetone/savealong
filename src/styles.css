@@ -50,6 +50,10 @@ header .theme-btn{position:static}
 .row.member.late{background:rgba(198,40,40,.07);border-radius:12px;padding:14px}
 .badge{background:var(--gold);color:var(--blue);font-weight:700;border-radius:999px;padding:4px 12px}
 .alert{background:rgba(198,40,40,.1);border:1px solid var(--danger);border-radius:12px;padding:12px 16px;font-weight:600}
+.rules h2{margin-top:0}
+.rules ul{margin:0;padding-left:20px;line-height:1.6}
+.rules li{margin:8px 0}
+.rules li::marker{color:var(--gold)}
 .notice{background:var(--gold);color:var(--blue);font-weight:600;border-radius:12px;padding:14px 16px;margin:16px 0;cursor:pointer}
 .pillars{margin:28px 0 8px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
 .pillars strong{font-size:1.3rem;color:var(--blue)}
@@ -63,3 +67,6 @@ nav button{flex:1;border:0;border-radius:0;background:transparent;padding:16px 4
 nav button.active{color:var(--blue);font-weight:800;box-shadow:inset 0 3px 0 var(--gold)}
 html[data-theme="dark"] nav button.active{color:var(--gold)}
 @media(max-width:560px){.pillar-grid{grid-template-columns:1fr 1fr}nav button{font-size:.82rem;padding:14px 2px}}
+.by-arthificial{color:var(--muted);font-size:.8rem;letter-spacing:.02em;margin:10px 0 0}
+.brand .by-arthificial{margin-top:2px}
+.pillars .by-arthificial{margin-top:4px}
