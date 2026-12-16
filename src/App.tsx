@@ -132,10 +132,10 @@ export default function App() {
     );
   }
 
-  const tabs: { id: View; label: string }[] = [
-    { id: 'inicio', label: 'Início' }, { id: 'debitos', label: 'Débitos' }, { id: 'rifas', label: 'Rifas' },
-    { id: 'emprestimos', label: 'Empréstimos' }, { id: 'fechamento', label: 'Fechamento' },
-    ...(session.role === 'admin' ? [{ id: 'admin' as View, label: 'Admin' + (lateCount ? ' (' + lateCount + ')' : '') }] : []),
+  const tabs: { id: View; label: string; short: string; badge?: number }[] = [
+    { id: 'inicio', label: 'Início', short: 'Início' }, { id: 'debitos', label: 'Débitos', short: 'Débitos' }, { id: 'rifas', label: 'Rifas', short: 'Rifas' },
+    { id: 'emprestimos', label: 'Empréstimos', short: 'Emprést.' }, { id: 'fechamento', label: 'Fechamento', short: 'Fecha.' },
+    ...(session.role === 'admin' ? [{ id: 'admin' as View, label: 'Admin', short: 'Admin', badge: lateCount || undefined }] : []),
   ];
 
   return (
@@ -289,7 +289,7 @@ export default function App() {
       </main>
 
       <nav>
-        {tabs.map((t) => <button key={t.id} className={view === t.id ? 'active' : ''} onClick={() => setView(t.id)}>{t.label}</button>)}
+        {tabs.map((t) => <button key={t.id} aria-label={t.label + (t.badge ? ' (' + t.badge + ' inadimplente' + (t.badge > 1 ? 's' : '') + ')' : '')} className={view === t.id ? 'active' : ''} onClick={() => setView(t.id)}><span className="nav-label-full">{t.label}</span><span className="nav-label-short">{t.short}</span>{t.badge ? <span className="nav-badge">{t.badge}</span> : null}</button>)}
       </nav>
     </div>
   );
