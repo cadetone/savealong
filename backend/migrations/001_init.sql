@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS rifas (
   custo_produto NUMERIC(12,2) NOT NULL DEFAULT 0,
   valor_numero NUMERIC(12,2) NOT NULL,
   data_sorteio DATE NOT NULL,
-  minimo_numeros INT NOT NULL DEFAULT 10,
+  numeros_por_integrante INT NOT NULL DEFAULT 10 CHECK (numeros_por_integrante = 10),
   criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS rifa_vendas (
   id SERIAL PRIMARY KEY,
   rifa_id INT NOT NULL REFERENCES rifas(id),
   integrante_id INT NOT NULL REFERENCES integrantes(id),
-  numeros INT NOT NULL DEFAULT 0,
+  numeros INT NOT NULL DEFAULT 0 CHECK (numeros BETWEEN 0 AND 10),
   UNIQUE (rifa_id, integrante_id)
 );
 

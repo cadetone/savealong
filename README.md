@@ -5,7 +5,7 @@
 SaveAlong · Um projeto by Arthificial
 
 Caixinha de 10 amigos com depósitos recorrentes por 12 meses, rifas trimestrais,
-empréstimos de urgência e repartição de lucros no fechamento.
+empréstimos de urgência e repartição igualitária da evolução no fechamento.
 
 ## Identidade visual
 
@@ -39,14 +39,17 @@ dinâmicos das configurações (valor mensal, dia de vencimento, número de amig
 e mês do ciclo).
 
 - **10 integrantes**, ciclo de **12 meses**, depósito mensal com valor definido pelo admin/líder.
-- **Rifas a cada 3 meses** de produto discutido entre os integrantes, mínimo de
-  **10 números por integrante**; quem não vender deposita a diferença ou pega
-  emprestado do montante da caixinha.
+- **Rifas a cada 3 meses** de produto discutido entre os integrantes, sempre só
+  **10 números por integrante** para vender; quem não vender deposita a
+  diferença ou pega emprestado do montante da caixinha.
 - **Empréstimo de urgência** até o **saldo contribuído de quem solicita**
   (não sobre o total da caixinha), com **10% de juros**, pagamento até o fim do ciclo.
 - **Atraso:** multa de **2% + 0,1% ao dia**.
 - **Recebimento:** conta/gateway em nome do **MEI do líder** do projeto.
-- **Fechamento:** repartição dos lucros (rifas + juros) proporcional ao contribuído.
+- **Fechamento:** ao final dos 12 meses, todos recebem a evolução da caixinha
+  (rifas + juros) **repartida igualmente** entre os integrantes; quem pegou
+  empréstimo e não pagou tem o valor em aberto + 10% de juros **abatido da sua
+  parte** (se passar da parte, o restante continua devido).
 - **Acessos:** líder/admin vê todos os amigos e quem está em dia/inadimplente, com
   aviso e mensagem pronta de cobrança; integrante vê só os próprios dados e o
   saldo total da caixinha.
@@ -82,7 +85,9 @@ API Node + TypeScript + PostgreSQL, pronta para produção:
   admin, depois só o admin cadastra integrantes.
 - Regras no servidor (`backend/src/rules.ts`): integrante só vê os próprios
   dados, empréstimo até o saldo contribuído de quem pede +10%, multa 2% +
-  0,1%/dia, rifa com mínimo de 10 números e diferença a depositar.
+  0,1%/dia, rifa sempre com só 10 números por integrante e diferença a
+  depositar, e fechamento (`GET /fechamento`) com a evolução repartida
+  igualmente e abatimento de empréstimo não pago + juros.
 - **Asaas modelado** (`backend/src/asaas.ts`): cliente + assinatura recorrente
   mensal e webhook de confirmação (`POST /webhooks/asaas`) que baixa a cobrança
   e credita o saldo. A chave vive **somente** na variável de ambiente

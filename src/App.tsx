@@ -39,14 +39,25 @@ function seed(): State {
     raffles: [{
       id: 'r1', title: 'Rifa do trimestre 1', product: 'Smart TV 50"', productCost: 1800, numberPrice: 10,
       drawDate: isoDaysAhead(18),
-      sales: { m1: 14, m2: 10, m3: 12, m4: 10, m5: 8, m6: 15, m7: 10, m8: 11, m9: 4, m10: 10 },
+      sales: { m1: 10, m2: 10, m3: 10, m4: 10, m5: 8, m6: 10, m7: 10, m8: 10, m9: 4, m10: 10 },
     }],
     loans: [{ id: 'l1', memberId: 'm5', amount: 300, status: 'aprovado', reason: 'Urgência — conserto do carro' }],
   };
 }
 
 function load(): State {
-  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw) as State; } catch { /* demo */ }
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as State;
+      // Regra atual: cada integrante tem exatamente 10 números por rifa.
+      parsed.raffles = parsed.raffles.map((r) => ({
+        ...r,
+        sales: Object.fromEntries(Object.entries(r.sales).map(([id, n]) => [id, Math.min(10, Math.max(0, n))])),
+      }));
+      return parsed;
+    }
+  } catch { /* demo */ }
   return seed();
 }
 
@@ -75,6 +86,10 @@ export default function App() {
   const memberLate = (id: string) => state.charges.some((c) => c.memberId === id && !c.paid && daysLate(c.due) > 0);
   const lateCount = state.members.filter((m) => memberLate(m.id)).length;
   const myLoanLimit = me ? me.contributed : 0;
+  const evolutionShare = state.members.length ? profit / state.members.length : 0;
+  const openLoanDebt = (memberId: string) => state.loans
+    .filter((l) => l.memberId === memberId && l.status === 'aprovado')
+    .reduce((sum, l) => sum + l.amount * 1.1, 0);
 
   const loginDemo = (role: Role) => { setSession({ role, memberId: role === 'admin' ? 'm1' : 'm2' }); setView('inicio'); setLoginError(''); };
   const loginForm = () => {
@@ -112,7 +127,7 @@ export default function App() {
       <div className="login-wrap">
         <button className="theme-btn" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? '🌙 Escuro' : '☀️ Claro'}</button>
         <img className="banner" src="/banner-savealong.png" alt="SaveAlong — Juntos no aporte, fortes no rendimento" />
-        <p className="login-desc">Depósitos mensais de 10 amigos por 12 meses, rifas trimestrais, empréstimos de urgência e repartição dos lucros no fechamento.</p>
+        <p className="login-desc">Depósitos mensais de 10 amigos por 12 meses, rifas trimestrais, empréstimos de urgência e repartição igualitária da evolução no fechamento.</p>
         <PillarGrid className="login-pillars" />
         <div className="card login-card">
           <h1>Entrar</h1>
@@ -157,7 +172,7 @@ export default function App() {
               <p>Saldo total da caixinha · mês {state.cycleMonth}/12</p>
               <h2>{money(totalBox)}</h2>
               <div className="progress"><div style={{ width: (state.cycleMonth / 12 * 100) + '%' }} /></div>
-              <p className="muted">Contribuído {money(totalContributed)} · Lucro acumulado {money(profit)} (rifas + juros de empréstimos)</p>
+              <p className="muted">Contribuído {money(totalContributed)} · Evolução acumulada {money(profit)} (rifas + juros de empréstimos)</p>
             </section>
             <section className="grid">
               <div className="card"><p className="muted">Meu saldo contribuído</p><h3>{money(me?.contributed ?? 0)}</h3><p className="muted small">{me?.name} · {session.role === 'admin' ? 'líder/admin' : 'integrante'}</p></div>
@@ -193,14 +208,14 @@ export default function App() {
             <section className="card" key={r.id}>
               <h2>{r.title} — {r.product}</h2>
               <p className="muted">Número {money(r.numberPrice)} · sorteio {new Date(r.drawDate + 'T12:00:00').toLocaleDateString('pt-BR')} · {sold} números vendidos · arrecadado {money(sold * r.numberPrice)}</p>
-              <div className="progress"><div style={{ width: Math.min(100, sold) + '%' }} /></div>
-              <p>Você vendeu <strong>{mySold}</strong> de no mínimo <strong>10</strong> números.{missing > 0
-                ? ' Faltam ' + missing + ' — se não vender, você deposita ' + money(missing * r.numberPrice) + ' ou pega emprestado da caixinha.'
-                : ' Meta mínima cumprida ✓'}</p>
-              <button className="primary" onClick={() => me && setState((s) => ({ ...s, raffles: s.raffles.map((x) => x.id === r.id ? { ...x, sales: { ...x.sales, [me.id]: (x.sales[me.id] ?? 0) + 1 } } : x) }))}>Registrar venda de 1 número</button>
+              <div className="progress"><div style={{ width: Math.min(100, sold / (state.members.length * 10) * 100) + '%' }} /></div>
+              <p>São sempre <strong>10 números por integrante</strong> em cada rifa. Você vendeu <strong>{mySold}</strong> dos seus <strong>10</strong> números.{missing > 0
+                ? ' Faltam ' + missing + ' — se não vender, você deposita a diferença de ' + money(missing * r.numberPrice) + ' ou pega emprestado da caixinha.'
+                : ' Os 10 números foram vendidos ✓'}</p>
+              <button className="primary" disabled={mySold >= 10} onClick={() => me && setState((s) => ({ ...s, raffles: s.raffles.map((x) => x.id === r.id ? { ...x, sales: { ...x.sales, [me.id]: Math.min(10, (x.sales[me.id] ?? 0) + 1) } } : x) }))}>{mySold >= 10 ? '10 números registrados ✓' : 'Registrar venda de 1 número'}</button>
               {session.role === 'admin' && (
                 <div className="list">{state.members.map((m) => (
-                  <div className="row" key={m.id}><span>{m.name}</span><span className={(r.sales[m.id] ?? 0) >= 10 ? 'ok' : 'danger'}>{r.sales[m.id] ?? 0}/10 números</span></div>
+                  <div className="row" key={m.id}><span>{m.name}</span><span className={(r.sales[m.id] ?? 0) === 10 ? 'ok' : 'danger'}>{r.sales[m.id] ?? 0}/10 números</span></div>
                 ))}</div>
               )}
             </section>
@@ -233,11 +248,22 @@ export default function App() {
         {view === 'fechamento' && (
           <section className="card">
             <h2>Fechamento em 12 meses — simulação</h2>
-            <p className="muted">Repartição proporcional ao contribuído. Lucro atual: {money(profit)} (rifas {money(raffleProfit)} + juros de empréstimos {money(loanInterest)}).</p>
+            <p className="muted">A evolução da caixinha é repartida <strong>igualmente entre todos</strong>: {money(profit)} ÷ {state.members.length} = <strong>{money(evolutionShare)}</strong> para cada um (rifas {money(raffleProfit)} + juros de empréstimos {money(loanInterest)}). Quem pegou empréstimo e não pagou tem o valor em aberto + 10% de juros abatido da sua parte.</p>
             <div className="list">
               {(session.role === 'admin' ? state.members : state.members.filter((m) => m.id === me?.id)).map((m) => {
-                const share = totalContributed ? m.contributed / totalContributed : 0;
-                return <div className="row" key={m.id}><span>{m.name}</span><span className="muted">contribuiu {money(m.contributed)}</span><strong>{money(m.contributed + profit * share)}</strong></div>;
+                const debt = openLoanDebt(m.id);
+                const gross = m.contributed + evolutionShare;
+                const payout = Math.max(0, gross - debt);
+                const remainingDebt = Math.max(0, debt - gross);
+                return (
+                  <div className="row" key={m.id}>
+                    <div>
+                      <span>{m.name}</span>
+                      <p className="muted small">contribuiu {money(m.contributed)} + evolução igualitária {money(evolutionShare)}{debt > 0 ? ' − empréstimo não pago com juros ' + money(debt) : ''}{remainingDebt > 0 ? ' · ainda restaria dever ' + money(remainingDebt) : ''}</p>
+                    </div>
+                    <strong>{money(payout)}</strong>
+                  </div>
+                );
               })}
             </div>
             {session.role !== 'admin' && <p className="muted small">Você vê apenas a sua parte. O líder vê a repartição completa.</p>}
@@ -300,10 +326,10 @@ function Rules({ monthly, dueDay, memberCount, cycleMonth }: { monthly: number; 
     ['Grupo e ciclo', memberCount + ' amigos por 12 meses (estamos no mês ' + cycleMonth + '/12).'],
     ['Depósito mensal', money(monthly) + ' por amigo, valor definido pelo admin/líder, com vencimento no dia ' + dueDay + '.'],
     ['Atraso', 'Multa de 2% + 0,1% ao dia sobre o valor em aberto.'],
-    ['Rifas trimestrais', 'A cada 3 meses, mínimo de 10 números por integrante; quem não vender deposita a diferença (ou pega emprestado da caixinha).'],
+    ['Rifas trimestrais', 'A cada 3 meses, sempre só 10 números por integrante para vender; quem não vender deposita a diferença (ou pega emprestado da caixinha).'],
     ['Empréstimo de urgência', 'Até o saldo contribuído de quem pede (não sobre o total da caixinha), com 10% de juros, pagamento até o fim do ciclo.'],
     ['Recebimento', 'Depósitos e cobranças na conta/gateway do MEI do líder do projeto.'],
-    ['Fechamento', 'Ao final dos 12 meses, repartição dos lucros (rifas + juros) proporcional ao que cada um contribuiu.'],
+    ['Fechamento', 'Ao final dos 12 meses, todos recebem a evolução da caixinha (rifas + juros) repartida igualmente; quem pegou empréstimo e não pagou tem o valor em aberto + juros abatido da sua parte.'],
     ['Privacidade', 'Cada integrante vê só os próprios dados e o saldo total da caixinha; o líder/admin vê todos.'],
   ];
   return (

@@ -4,7 +4,7 @@ import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query } from './db.js';
-import { diferencaRifa, podeEmprestar, valorComAtraso, JUROS_EMPRESTIMO } from './rules.js';
+import { diferencaRifa, podeEmprestar, reparticaoFechamento, valorComAtraso, JUROS_EMPRESTIMO, NUMEROS_RIFA_POR_INTEGRANTE } from './rules.js';
 import { asaasConfigurado } from './asaas.js';
 
 interface AuthUser { id: number; papel: 'admin' | 'integrante'; }
@@ -110,9 +110,41 @@ app.get('/rifas', auth, async (req, res) => {
   const vendas = (await query('SELECT * FROM rifa_vendas')).rows;
   res.json(rifas.map((r: any) => {
     const minhas = vendas.find((v: any) => v.rifa_id === r.id && v.integrante_id === req.user!.id)?.numeros ?? 0;
-    return { ...r, meus_numeros: minhas, diferenca_a_depositar: diferencaRifa(minhas, Number(r.valor_numero)),
+    return { ...r, numeros_por_integrante: NUMEROS_RIFA_POR_INTEGRANTE, meus_numeros: minhas,
+      diferenca_a_depositar: diferencaRifa(minhas, Number(r.valor_numero)),
       vendas: req.user!.papel === 'admin' ? vendas.filter((v: any) => v.rifa_id === r.id) : undefined };
   }));
+});
+
+// Fechamento: evolução repartida igualmente; empréstimo não pago + juros
+// é abatido da parte de quem pegou. Integrante vê só a própria parte.
+app.get('/fechamento', auth, async (req, res) => {
+  const rifas = (await query(`
+    SELECT r.custo_produto, r.valor_numero, COALESCE(SUM(v.numeros), 0) AS vendidos
+    FROM rifas r LEFT JOIN rifa_vendas v ON v.rifa_id = r.id
+    GROUP BY r.id`)).rows;
+  const lucroRifas = rifas.reduce(
+    (soma: number, r: any) => soma + Number(r.vendidos) * Number(r.valor_numero) - Number(r.custo_produto), 0);
+  const juros = (await query(
+    "SELECT COALESCE(SUM(valor), 0) AS total FROM emprestimos WHERE status IN ('aprovado', 'quitado')")).rows[0].total;
+  const evolucao = lucroRifas + Number(juros) * JUROS_EMPRESTIMO;
+
+  const integrantes = (await query(`
+    SELECT i.id, i.nome, i.saldo_contribuido,
+      COALESCE(SUM(e.valor) FILTER (WHERE e.status = 'aprovado'), 0) AS emprestimos_em_aberto
+    FROM integrantes i LEFT JOIN emprestimos e ON e.integrante_id = i.id
+    GROUP BY i.id ORDER BY i.nome`)).rows;
+  const partes = reparticaoFechamento(evolucao, integrantes.map((i: any) => ({
+    id: i.id,
+    contribuido: Number(i.saldo_contribuido),
+    emprestimosEmAberto: Number(i.emprestimos_em_aberto),
+  }))).map((parte, indice) => ({ ...parte, nome: integrantes[indice].nome }));
+
+  res.json({
+    evolucao,
+    parte_igualitaria: integrantes.length ? evolucao / integrantes.length : 0,
+    partes: req.user!.papel === 'admin' ? partes : partes.filter((parte) => parte.id === req.user!.id),
+  });
 });
 
 // Webhook Asaas: confirma pagamento e credita o saldo contribuído.
