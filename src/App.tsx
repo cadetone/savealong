@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 type Role = 'admin' | 'member';
 type View = 'inicio' | 'debitos' | 'rifas' | 'emprestimos' | 'fechamento' | 'admin';
@@ -168,8 +168,12 @@ export default function App() {
 
         {view === 'inicio' && (
           <>
+            <div className="page-head">
+              <h1>Olá, {me?.name.replace(' (líder)', '')}</h1>
+              <p className="muted">{session.role === 'admin' ? 'Você é o líder/admin da caixinha.' : 'Acompanhe seu saldo, débitos e a evolução da caixinha.'}</p>
+            </div>
             <section className="hero card">
-              <p>Saldo total da caixinha · mês {state.cycleMonth}/12</p>
+              <p className="hero-label">Saldo total da caixinha <span className="hero-pill">mês {state.cycleMonth}/12</span></p>
               <h2>{money(totalBox)}</h2>
               <div className="progress"><div style={{ width: (state.cycleMonth / 12 * 100) + '%' }} /></div>
               <p className="muted">Contribuído {money(totalContributed)} · Evolução acumulada {money(profit)} (rifas + juros de empréstimos)</p>
@@ -187,7 +191,7 @@ export default function App() {
 
         {view === 'debitos' && (
           <section className="card">
-            <h2>Meus débitos</h2>
+            <div className="section-head"><h2>Meus débitos</h2><p className="muted">Depósitos e cobranças em aberto, já com multa de 2% + 0,1% ao dia quando há atraso.</p></div>
             {myCharges.length === 0 && <p className="muted">Nenhum débito.</p>}
             {myCharges.map((c) => (
               <div className="row" key={c.id}>
@@ -206,7 +210,7 @@ export default function App() {
           const missing = Math.max(0, 10 - mySold);
           return (
             <section className="card" key={r.id}>
-              <h2>{r.title} — {r.product}</h2>
+              <div className="section-head"><h2>{r.title} — {r.product}</h2><p className="muted">Rifa trimestral: sempre só 10 números para cada integrante vender.</p></div>
               <p className="muted">Número {money(r.numberPrice)} · sorteio {new Date(r.drawDate + 'T12:00:00').toLocaleDateString('pt-BR')} · {sold} números vendidos · arrecadado {money(sold * r.numberPrice)}</p>
               <div className="progress"><div style={{ width: Math.min(100, sold / (state.members.length * 10) * 100) + '%' }} /></div>
               <p>São sempre <strong>10 números por integrante</strong> em cada rifa. Você vendeu <strong>{mySold}</strong> dos seus <strong>10</strong> números.{missing > 0
@@ -224,7 +228,7 @@ export default function App() {
 
         {view === 'emprestimos' && (
           <section className="card">
-            <h2>Empréstimo de urgência</h2>
+            <div className="section-head"><h2>Empréstimo de urgência</h2><p className="muted">Até o seu saldo contribuído, com 10% de juros e devolução até o fim do ciclo. O administrador aprova cada pedido.</p></div>
             <p>Seu limite é o <strong>seu saldo contribuído de {money(myLoanLimit)}</strong> — não é sobre o valor total da caixinha. Juros de 10% sobre o valor, pagamento até o fim do ciclo de 12 meses.</p>
             <label>Valor<input inputMode="decimal" value={loanAmount} onChange={(e) => setLoanAmount(e.target.value)} placeholder="Ex.: 300" /></label>
             <label>Motivo<input value={loanReason} onChange={(e) => setLoanReason(e.target.value)} placeholder="Ex.: urgência médica" /></label>
@@ -247,7 +251,7 @@ export default function App() {
 
         {view === 'fechamento' && (
           <section className="card">
-            <h2>Fechamento em 12 meses — simulação</h2>
+            <div className="section-head"><h2>Fechamento em 12 meses — simulação</h2><p className="muted">Todos recebem a evolução da caixinha repartida igualmente, com abatimento de empréstimo não pago.</p></div>
             <p className="muted">A evolução da caixinha é repartida <strong>igualmente entre todos</strong>: {money(profit)} ÷ {state.members.length} = <strong>{money(evolutionShare)}</strong> para cada um (rifas {money(raffleProfit)} + juros de empréstimos {money(loanInterest)}). Quem pegou empréstimo e não pagou tem o valor em aberto + 10% de juros abatido da sua parte.</p>
             <div className="list">
               {(session.role === 'admin' ? state.members : state.members.filter((m) => m.id === me?.id)).map((m) => {
@@ -273,7 +277,7 @@ export default function App() {
         {view === 'admin' && session.role === 'admin' && (
           <>
             <section className="card">
-              <h2>Admin — todos os amigos</h2>
+              <div className="section-head"><h2>Admin — todos os amigos</h2><p className="muted">Quem está em dia, quem está inadimplente e o aviso pronto para cobrar.</p></div>
               {lateCount > 0
                 ? <p className="alert">⚠️ {lateCount} inadimplente(s) — confira abaixo e avise com a mensagem pronta.</p>
                 : <p className="ok">✓ Todos em dia.</p>}
@@ -301,7 +305,7 @@ export default function App() {
               </div>
             </section>
             <section className="card">
-              <h2>Configurações da caixinha</h2>
+              <div className="section-head"><h2>Configurações da caixinha</h2><p className="muted">Valor mensal e vencimento definidos por você, líder do projeto.</p></div>
               <label>Valor mensal por amigo (R$)<input inputMode="decimal" value={state.monthly} onChange={(e) => setState((s) => ({ ...s, monthly: Number(e.target.value) || 0 }))} /></label>
               <label>Dia de vencimento<input inputMode="numeric" value={state.dueDay} onChange={(e) => setState((s) => ({ ...s, dueDay: Math.min(28, Math.max(1, Number(e.target.value) || 1)) }))} /></label>
               <p className="muted small">Recebimento: MEI do líder do projeto · Gateway: Asaas modelado para recorrência (chave só no servidor, nunca no front/Git) · Atraso: multa 2% + 0,1% ao dia</p>
@@ -322,24 +326,34 @@ export default function App() {
 }
 
 function Rules({ monthly, dueDay, memberCount, cycleMonth }: { monthly: number; dueDay: number; memberCount: number; cycleMonth: number }) {
-  const items = [
-    ['Grupo e ciclo', memberCount + ' amigos por 12 meses (estamos no mês ' + cycleMonth + '/12).'],
-    ['Depósito mensal', money(monthly) + ' por amigo, valor definido pelo admin/líder, com vencimento no dia ' + dueDay + '.'],
-    ['Atraso', 'Multa de 2% + 0,1% ao dia sobre o valor em aberto.'],
-    ['Rifas trimestrais', 'A cada 3 meses, sempre só 10 números por integrante para vender; quem não vender deposita a diferença (ou pega emprestado da caixinha).'],
-    ['Empréstimo de urgência', 'Até o saldo contribuído de quem pede (não sobre o total da caixinha), com 10% de juros, pagamento até o fim do ciclo.'],
-    ['Recebimento', 'Depósitos e cobranças na conta/gateway do MEI do líder do projeto.'],
-    ['Fechamento', 'Ao final dos 12 meses, todos recebem a evolução da caixinha (rifas + juros) repartida igualmente; quem pegou empréstimo e não pagou tem o valor em aberto + juros abatido da sua parte.'],
-    ['Privacidade', 'Cada integrante vê só os próprios dados e o saldo total da caixinha; o líder/admin vê todos.'],
+  const items: { title: string; text: ReactNode }[] = [
+    { title: 'Grupo e ciclo', text: <>São <strong>{memberCount} amigos</strong> participando por um ciclo de <strong>12 meses</strong> (estamos no mês {cycleMonth}/12).</> },
+    { title: 'Depósito mensal', text: <>Cada integrante deposita <strong>{money(monthly)} por mês</strong>, com vencimento <strong>todo dia {dueDay}</strong>. O valor é definido pelo administrador (líder do projeto).</> },
+    { title: 'Atraso', text: <>Quem atrasa paga <strong>multa de 2% + 0,1% ao dia</strong> sobre o valor vencido, calculados automaticamente até a regularização.</> },
+    { title: 'Rifas trimestrais', text: <>A cada 3 meses há uma rifa e são <strong>sempre só 10 números para cada integrante vender</strong>. Quem não vender os 10 <strong>deposita a diferença</strong> — e, se não tiver o valor, pode pegar emprestado da caixinha.</> },
+    { title: 'Empréstimo de urgência', text: <>Cada um pode pedir até o <strong>próprio saldo contribuído</strong> (não é sobre o saldo total da caixinha), com <strong>10% de juros</strong> e devolução até o fim do ciclo. O administrador aprova cada pedido.</> },
+    { title: 'Quem recebe', text: <>Os depósitos são recebidos pelo <strong>MEI do líder do projeto</strong>. Demonstração: nenhum dinheiro real é cobrado ou recebido.</> },
+    { title: 'Fechamento e evolução', text: <>Ao final dos 12 meses, todos recebem a <strong>evolução da caixinha repartida igualmente</strong> entre os integrantes (lucro das rifas + juros dos empréstimos). Quem pegou empréstimo e não pagou tem o <strong>empréstimo em aberto, com os juros, abatido da parte dele</strong> no acerto final.</> },
+    { title: 'O que cada um vê', text: <>O integrante vê <strong>só os próprios dados</strong> (saldo contribuído, débitos, rifas e empréstimos) e o <strong>saldo total</strong> do SaveAlong. Só o administrador vê a situação de todos os amigos.</> },
   ];
   return (
     <section className="card rules">
-      <h2>Regras da caixinha</h2>
-      <ul>
-        {items.map(([title, text]) => (
-          <li key={title}><strong>{title}:</strong> {text}</li>
+      <div className="rules-head">
+        <img className="rules-shield" src="/icon-com-seguranca.png" alt="" aria-hidden="true" />
+        <h2>Regras da caixinha</h2>
+      </div>
+      <p className="rules-subtitle">O combinado entre os {memberCount} amigos, com os valores atuais definidos pelo administrador.</p>
+      <div className="rules-grid">
+        {items.map((item, i) => (
+          <article className="rule-item" key={item.title}>
+            <span className="rule-number" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          </article>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }

@@ -33,10 +33,17 @@ empréstimos de urgência e repartição igualitária da evolução no fechament
 
 ## Regras da caixinha
 
-As regras abaixo aparecem resumidas na seção **“Regras da caixinha”** da tela de
-Início, tanto para o integrante quanto para o admin/líder, com os valores
-dinâmicos das configurações (valor mensal, dia de vencimento, número de amigos
-e mês do ciclo).
+As regras abaixo aparecem na seção **“Regras da caixinha”** da tela de Início,
+tanto para o integrante quanto para o admin/líder, idênticas à versão do Muse:
+subtítulo “O combinado entre os 10 amigos, com os valores atuais definidos pelo
+administrador.” e os 8 itens numerados em grade de 2 colunas (1 coluna no
+celular), com os valores dinâmicos das configurações (valor mensal, dia de
+vencimento, número de amigos e mês do ciclo). O standalone inteiro segue o
+mesmo visual/textos do Muse — login/banner/pilares/assinatura, cabeçalho,
+cartões de saldo, Início, Débitos, Rifas, Empréstimos, Fechamento, Admin,
+navegação no celular, claro/escuro, ícones, logo sem moldura e rodapé só no
+Início. A diferença é só técnica: demo em `localStorage` neste aparelho e
+backend de produção em `backend/`.
 
 - **10 integrantes**, ciclo de **12 meses**, depósito mensal com valor definido pelo admin/líder.
 - **Rifas a cada 3 meses** de produto discutido entre os integrantes, sempre só
