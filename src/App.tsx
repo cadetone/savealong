@@ -12,7 +12,7 @@ interface State {
   members: Member[]; charges: Charge[]; raffles: Raffle[]; loans: Loan[];
 }
 
-const KEY = 'savealong-v1';
+const KEY = 'savealong-v2';
 const API_URL = (import.meta as any).env?.VITE_API_URL as string | undefined;
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const today = () => new Date();
@@ -37,7 +37,7 @@ function seed(): State {
   return {
     monthly: 200, dueDay: 10, cycleMonth: 3, members, charges,
     raffles: [{
-      id: 'r1', title: 'Rifa do trimestre 1', product: 'Smart TV 50"', productCost: 1800, numberPrice: 10,
+      id: 'r1', title: 'Rifa do trimestre 1', product: 'Smart TV 50"', productCost: 1800, numberPrice: 25,
       drawDate: isoDaysAhead(18),
       sales: { m1: 10, m2: 10, m3: 10, m4: 10, m5: 8, m6: 10, m7: 10, m8: 10, m9: 4, m10: 10 },
     }],
